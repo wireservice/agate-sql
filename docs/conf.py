@@ -20,7 +20,8 @@ release = version
 
 extensions = [
     'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx'
+    'sphinx.ext.intersphinx',
+    'sphinx.ext.extlinks'
 ]
 
 templates_path = ['_templates']
@@ -42,4 +43,8 @@ autodoc_default_options = {
 intersphinx_mapping = {
     'python': ('https://docs.python.org/3', None),
     'agate': ('https://agate.readthedocs.org/en/latest/', None)
+}
+
+extlinks = {
+    'pr': ('https://github.com/wireservice/agate-sql/pull/%s', '#%s'),
 }
