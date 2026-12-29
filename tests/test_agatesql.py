@@ -1,8 +1,12 @@
 from decimal import Decimal
 from textwrap import dedent
+from unittest.mock import Mock
 
 import agate
 from sqlalchemy import create_engine
+from sqlalchemy.dialects import mysql
+from sqlalchemy.dialects.mysql import mariadb
+from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
 import agatesql
@@ -101,6 +105,24 @@ class TestSQL(agate.AgateTestCase):
 
         self.assertEqual(len(table.rows), len(self.table.rows) - 1)
         self.assertSequenceEqual(table.rows[1], self.table.rows[2])
+
+    def to_sql_insert_statement(self, dialect, **kwargs):
+        connection = Mock(spec=Connection)
+        connection.engine = Mock(dialect=dialect)
+
+        self.table.to_sql(connection, 'test', create=False, **kwargs)
+
+        return str(connection.execute.call_args.args[0].compile(dialect=dialect))
+
+    def test_to_sql_replace_mysql(self):
+        statement = self.to_sql_insert_statement(mysql.dialect(), prefixes=['REPLACE'])
+
+        self.assertTrue(statement.startswith('REPLACE INTO test '), statement)
+
+    def test_to_sql_replace_mariadb(self):
+        statement = self.to_sql_insert_statement(mariadb.loader('mysqldb')(), prefixes=['REPLACE'])
+
+        self.assertTrue(statement.startswith('REPLACE INTO test '), statement)
 
     def test_to_sql_create_statement(self):
         statement = self.table.to_sql_create_statement('test_table')

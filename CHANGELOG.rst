@@ -1,3 +1,8 @@
+0.7.4 - Unreleased
+------------------
+
+* fix: :meth:`.Table.to_sql`, with the ``REPLACE`` prefix on MySQL or MariaDB, generates a ``REPLACE INTO`` query, instead of an invalid ``INSERT REPLACE INTO`` query.
+
 0.7.3 - December 15, 2025
 -------------------------
 

@@ -10,3 +10,4 @@ The following individuals have contributed code to agate-sql:
 * `Shige Takeda <https://github.com/smtakeda>`_
 * `Roger Webb <https://github.com/RogerWebb>`_
 * `Steve Kowalik <https://github.com/s-t-e-v-e-n-k>`_
+* `Alex <https://github.com/ac1982>`_
