@@ -249,6 +249,35 @@ class TestSQL(agate.AgateTestCase):
         self.assertColumnNames(results, self.table.column_names)
         self.assertRows(results, self.table.rows)
 
+    def test_sql_query_statement_boundaries(self):
+        results = self.table.sql_query("""
+            -- This semicolon ; is part of the comment.
+            CREATE VIEW labels AS SELECT 'it''s;here' AS "a;b" FROM agate;
+            /* Another ; comment */ SELECT DISTINCT "a;b" FROM labels;
+        """)
+        self.assertColumnNames(results, ['a;b'])
+        self.assertRows(results, [["it's;here"]])
+
+    def test_sql_query_last_statement_without_terminator(self):
+        results = self.table.sql_query("SELECT ';' AS separator")
+        self.assertRows(results, [[';']])
+
+    def test_sql_query_trailing_whitespace(self):
+        results = self.table.sql_query("SELECT 'value' AS label;  \n")
+        self.assertRows(results, [['value']])
+
+    def test_sql_query_trigger_body(self):
+        results = self.table.sql_query("""
+            CREATE TABLE log (message TEXT);
+            CREATE TRIGGER record_change AFTER UPDATE ON agate BEGIN
+                INSERT INTO log VALUES (old.textcol);
+                INSERT INTO log VALUES (new.textcol);
+            END;
+            UPDATE agate SET textcol = 'changed' WHERE textcol = 'a';
+            SELECT message FROM log ORDER BY rowid
+        """)
+        self.assertRows(results, [['a'], ['changed']])
+
     def test_sql_query_limit(self):
         results = self.table.sql_query('select * from agate limit 2')
 
