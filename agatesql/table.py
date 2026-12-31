@@ -5,6 +5,7 @@ This module contains the agatesql extensions to
 
 import datetime
 import decimal
+import sqlite3
 from urllib.parse import urlsplit
 
 import agate
@@ -354,6 +355,21 @@ def to_sql_create_statement(self, table_name, dialect=None, db_schema=None, cons
     return str(CreateTable(sql_table).compile(dialect=sql_dialect)).strip() + ';'
 
 
+def _sqlite_statements(query):
+    # A semicolon can occur in quoted text, a comment, or a trigger body.
+    start = 0
+    for end, char in enumerate(query, 1):
+        if char == ';' and sqlite3.complete_statement(query[start:end]):
+            statement = query[start:end - 1].strip()
+            if statement:
+                yield statement
+            start = end
+
+    tail = query[start:].strip()
+    if tail:
+        yield tail
+
+
 def sql_query(self, query, table_name='agate'):
     """
     Convert this agate table into an intermediate, in-memory sqlite table,
@@ -370,14 +386,12 @@ def sql_query(self, query, table_name='agate'):
     _, connection = get_engine_and_connection()
 
     # Execute the specified SQL queries
-    queries = query.split(';')
     rows = None
 
     self.to_sql(connection, table_name)
 
-    for q in queries:
-        if q:
-            rows = connection.exec_driver_sql(q)
+    for statement in _sqlite_statements(query):
+        rows = connection.exec_driver_sql(statement)
 
     table = agate.Table(list(rows), column_names=rows._metadata.keys)
 
