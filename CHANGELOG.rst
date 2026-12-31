@@ -2,7 +2,7 @@
 ------------------
 
 * fix: :meth:`.Table.to_sql`, with the ``REPLACE`` prefix on MySQL or MariaDB, generates a ``REPLACE INTO`` query, instead of an invalid ``INSERT REPLACE INTO`` query. (:pr:`69`)
-* fix: :meth:`.Table.to_sql` no longer inserts a row of ``NULL`` values, or fails on ``NOT NULL`` columns, if the table has no rows.
+* fix: :meth:`.Table.to_sql` no longer inserts a row of ``NULL`` values, or fails on ``NOT NULL`` columns, if the table has no rows. (:pr:`72`)
 
 0.7.3 - December 15, 2025
 -------------------------
