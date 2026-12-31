@@ -80,6 +80,24 @@ class TestSQL(agate.AgateTestCase):
         self.assertEqual(len(table.rows), len(table1.rows) + len(table1.rows))
         self.assertSequenceEqual(table.rows[0], table1.rows[0])
 
+    def test_to_sql_no_rows(self):
+        table = agate.Table([], self.column_names, self.column_types)
+
+        for kwargs in ({}, {'constraints': False}, {'chunk_size': 10}):
+            with self.subTest(kwargs=kwargs):
+                engine = create_engine(self.connection_string)
+                connection = engine.connect()
+
+                table.to_sql(connection, 'no_rows_test', **kwargs)
+
+                result = agate.Table.from_sql(connection, 'no_rows_test')
+
+                self.assertSequenceEqual(result.column_names, self.column_names)
+                self.assertEqual(len(result.rows), 0)
+
+                connection.close()
+                engine.dispose()
+
     def test_unique_constraint(self):
         engine = create_engine(self.connection_string)
         connection = engine.connect()
@@ -273,6 +291,13 @@ class TestSQL(agate.AgateTestCase):
         self.assertColumnNames(results, ['total'])
         self.assertColumnTypes(results, [agate.Number])
         self.assertRows(results, [[Decimal('5.123')]])
+
+    def test_sql_query_no_rows(self):
+        table = agate.Table([], self.column_names, self.column_types)
+
+        results = table.sql_query('select count(*) as total from agate')
+
+        self.assertRows(results, [[0]])
 
     def test_chunk_size(self):
         column_names = ['number']

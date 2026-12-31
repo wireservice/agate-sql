@@ -301,7 +301,8 @@ def to_sql(self, connection_or_string, table_name, overwrite=False,
 
         sql_table.create(bind=connection, checkfirst=create_if_not_exists)
 
-    if insert:
+    # SQLAlchemy inserts a row of default values if the list of rows is empty.
+    if insert and len(self.rows):
         insert = sql_table.insert()
         if dialect in ('mysql', 'mariadb') and 'REPLACE' in [str(prefix).upper() for prefix in prefixes]:
             insert = MySQLReplace(sql_table)
